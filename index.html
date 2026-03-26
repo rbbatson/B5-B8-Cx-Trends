@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ACC Issues Review Tool</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <!-- Header -->
+  <header class="app-header">
+    <h1>ACC Issues Review Tool</h1>
+    <p class="subtitle">Autodesk Construction Cloud &mdash; Issues Analysis &amp; Trends</p>
+    <div class="header-actions no-print">
+      <button id="btn-print" class="btn btn-secondary" onclick="window.print()" style="display:none;">Print</button>
+      <button id="btn-export-csv" class="btn btn-secondary" style="display:none;">Export CSV</button>
+      <button id="btn-export-summary" class="btn btn-secondary" style="display:none;">Export Summary</button>
+    </div>
+  </header>
+
+  <!-- Upload Section -->
+  <section id="upload-section" class="upload-section">
+    <div id="drop-zone" class="drop-zone">
+      <div class="drop-zone-content">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="1.5">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="17 8 12 3 7 8"/>
+          <line x1="12" y1="3" x2="12" y2="15"/>
+        </svg>
+        <p class="drop-text">Drag &amp; drop a CSV or Excel (.xlsx) file here</p>
+        <p class="drop-subtext">or</p>
+        <label class="btn btn-primary file-label">
+          Browse Files
+          <input type="file" id="file-input" accept=".csv,.xlsx,.xls" hidden>
+        </label>
+      </div>
+    </div>
+    <div id="upload-status" class="upload-status"></div>
+  </section>
+
+  <!-- Main Content (hidden until data loaded) -->
+  <main id="main-content" style="display:none;">
+
+    <!-- Dashboard Metrics -->
+    <section id="dashboard-section" class="section">
+      <h2 class="section-title">Dashboard</h2>
+      <div id="metric-cards" class="metric-cards">
+        <!-- Cards rendered by dashboard.js -->
+      </div>
+    </section>
+
+    <!-- Filter Controls -->
+    <section id="filter-section" class="section no-print">
+      <h2 class="section-title">Filters</h2>
+      <div class="filter-bar">
+        <div class="filter-group">
+          <label for="filter-search">Search</label>
+          <input type="text" id="filter-search" placeholder="Search all fields...">
+        </div>
+        <div class="filter-group">
+          <label for="filter-status">Status</label>
+          <select id="filter-status"><option value="">All</option></select>
+        </div>
+        <div class="filter-group">
+          <label for="filter-equipment">Equipment Type</label>
+          <select id="filter-equipment"><option value="">All</option></select>
+        </div>
+        <div class="filter-group">
+          <label for="filter-issue-type">Issue Type</label>
+          <select id="filter-issue-type"><option value="">All</option></select>
+        </div>
+        <div class="filter-group">
+          <label for="filter-responsible">Responsible Party</label>
+          <select id="filter-responsible"><option value="">All</option></select>
+        </div>
+        <div class="filter-group">
+          <label for="filter-company">Company</label>
+          <select id="filter-company"><option value="">All</option></select>
+        </div>
+        <div class="filter-group">
+          <label for="filter-cx-phase">CX Phase</label>
+          <select id="filter-cx-phase"><option value="">All</option></select>
+        </div>
+        <div class="filter-group">
+          <label for="filter-priority">Priority</label>
+          <select id="filter-priority"><option value="">All</option></select>
+        </div>
+        <div class="filter-group">
+          <label for="filter-date-from">From Date</label>
+          <input type="date" id="filter-date-from">
+        </div>
+        <div class="filter-group">
+          <label for="filter-date-to">To Date</label>
+          <input type="date" id="filter-date-to">
+        </div>
+        <div class="filter-group filter-actions">
+          <button id="btn-clear-filters" class="btn btn-secondary">Clear Filters</button>
+        </div>
+      </div>
+      <div id="filter-summary" class="filter-summary"></div>
+    </section>
+
+    <!-- Data Table -->
+    <section id="table-section" class="section">
+      <h2 class="section-title">Issues Data <span id="table-count" class="count-badge"></span></h2>
+      <div class="table-wrapper">
+        <table id="data-table" class="data-table">
+          <thead id="table-head"></thead>
+          <tbody id="table-body"></tbody>
+        </table>
+      </div>
+      <div id="pagination" class="pagination no-print"></div>
+    </section>
+
+    <!-- Charts -->
+    <section id="charts-section" class="section">
+      <h2 class="section-title">Charts &amp; Trends</h2>
+      <div class="charts-grid">
+        <div class="chart-card">
+          <h3>Issues by Equipment Type</h3>
+          <canvas id="chart-equipment"></canvas>
+        </div>
+        <div class="chart-card">
+          <h3>Issues by Issue Type</h3>
+          <canvas id="chart-issue-type"></canvas>
+        </div>
+        <div class="chart-card">
+          <h3>Open vs Closed Issues</h3>
+          <canvas id="chart-open-closed"></canvas>
+        </div>
+        <div class="chart-card">
+          <h3>Issue Trend Over Time</h3>
+          <canvas id="chart-trend"></canvas>
+        </div>
+        <div class="chart-card">
+          <h3>Issues by Responsible Party</h3>
+          <canvas id="chart-responsible"></canvas>
+        </div>
+        <div class="chart-card">
+          <h3>Issues by CX Phase</h3>
+          <canvas id="chart-cx-phase"></canvas>
+        </div>
+        <div class="chart-card chart-card-wide">
+          <h3>Issue Frequency Distribution Over Time</h3>
+          <p class="chart-note">Histogram of issue counts per week with smoothed trend line</p>
+          <canvas id="chart-bell-curve"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Spare Parts Recommendations -->
+    <section id="recommendations-section" class="section">
+      <h2 class="section-title">Spare Parts Recommendations</h2>
+      <p class="section-desc">Based on recurring issue patterns in the imported data.</p>
+      <div id="recommendations-container">
+        <!-- Rendered by recommendations.js -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="app-footer no-print">
+    <p>ACC Issues Review Tool &mdash; Local browser-based analysis. No data is stored or transmitted.</p>
+  </footer>
+
+  <!-- CDN Dependencies -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+
+  <!-- App Modules -->
+  <script src="js/parser.js"></script>
+  <script src="js/categorizer.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script src="js/table.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/recommendations.js"></script>
+  <script src="js/export.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
